@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="An offline moving timeline and key-handover planner. See days without access and take your checklist with you.">
+<meta name="theme-color" content="#eeefe6">
+<title>Keyspan Atlas · Moving timeline</title>
+<style>
+:root{font-family:Inter,"Segoe UI",sans-serif;color:#1b2a23;background:#eeefe6;--page:#eeefe6;--paper:#fbfbf4;--dark:#233d32;--green:#285745;--muted:#52645a;--line:#cdd4c7;--mint:#d8e7d7;--amber:#f2dac5;--red:#75351d;font-synthesis:none}*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit;color:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.5}a{color:inherit}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #367158;outline-offset:3px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.skip{position:fixed;z-index:20;left:1rem;top:1rem;transform:translateY(-250%);padding:1rem;background:white}.skip:focus{transform:none}[hidden]{display:none!important}.masthead{border-bottom:1px solid #c2cabd;background:#e3e7da}.mast-inner,main{max-width:1220px;margin:auto;padding-inline:32px}.mast-inner{min-height:73px;display:flex;gap:24px;align-items:center;justify-content:space-between}.brand{display:flex;align-items:center;gap:11px;color:var(--dark);font-weight:820;font-size:23px;letter-spacing:-.065em;white-space:nowrap}.brand span span{font-weight:450;margin-left:2px}.edition,.tiny,.small-label,.phase-number,footer{font-family:ui-monospace,"Cascadia Mono",monospace;font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--muted)}.edition b{display:inline-block;width:7px;height:7px;background:#408062;border-radius:100%;margin-right:5px}.edition span{margin-inline:4px}.mast-actions,.hero-actions,.export-actions{display:flex;align-items:center;gap:10px}.btn{border:1px solid transparent;border-radius:7px;padding:10px 14px;font-weight:690;font-size:.88rem;min-height:43px;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}.btn.solid{background:var(--dark);color:#fff}.btn.solid:hover{background:#335846}.btn.ghost,.filter{background:#f7f8ef;border-color:#bcc8bb}.btn.ghost:hover,.filter:hover{background:#e5ecdf}.btn.danger{background:#ffe9dd;color:var(--red);margin-right:auto}.text-btn{padding:0;border:0;background:none;color:#285542;line-height:1.8;text-decoration:underline;text-underline-offset:3px;font-size:.87rem;font-weight:650}.hero{padding:53px 0 28px;display:grid;grid-template-columns:1fr 277px;align-items:end;gap:32px}.eyebrow{margin:0 0 10px;font:750 11px/1.3 ui-monospace,"Cascadia Mono",monospace;letter-spacing:.14em;color:var(--muted)}.eyebrow span{display:inline-block;border-radius:4px;background:#d7e3d4;color:#24533e;padding:4px 5px;margin-right:6px;letter-spacing:0}.hero h1,h2,p{margin-top:0}.hero h1{font-family:Georgia,"Times New Roman",serif;font-weight:500;letter-spacing:-.068em;font-size:clamp(2.75rem,6.2vw,5rem);line-height:.98;margin-bottom:16px;color:#1b362b}.hero h1 span{color:#558167}.lede{max-width:630px;margin-bottom:0;color:#4b6053;font-size:1.06rem;line-height:1.5}.plan-type{padding:12px 0 3px;min-width:0}.plan-type input{margin:5px 0 8px;width:100%;border:1px solid #b9c9bb;border-radius:7px;background:#fbfcf4;padding:10px 12px;font-weight:690}.hero-actions{gap:17px;flex-wrap:wrap}.dates-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:15px}.date-card{--accent:#778d70;min-width:0;padding:16px 17px;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:9px;background:var(--paper);display:grid;grid-template-columns:1fr auto;align-items:center;gap:7px 9px}.date-card.mid{--accent:#604b33}.date-card.old{--accent:#728678}.date-card .phase-number,.date-card>span:last-child{grid-column:1/-1}.date-card label{font-size:1rem;font-weight:750}.date-card input{box-sizing:border-box;width:120px;max-width:100%;height:36px;border:1px solid #c2cabf;border-radius:6px;background:#f5f7ef;padding:5px 5px 5px 7px;font-size:13px;font-variant-numeric:tabular-nums}.date-card>span:last-child,.fine{font-size:.79rem;line-height:1.45;color:#4e6256}.board-grid{display:grid;grid-template-columns:minmax(0,2.36fr) minmax(235px,1fr);gap:12px}.timeline-pane,.tasks-pane,.exports{padding:23px;border:1px solid var(--line);border-radius:12px;background:var(--paper);min-width:0}.section-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.section-head .tiny{margin-top:8px}.section-head h2,.exports h2,h2{font-family:Georgia,"Times New Roman",serif;font-size:clamp(1.65rem,3vw,2.2rem);letter-spacing:-.045em;line-height:1.08;font-weight:500;margin-bottom:8px}.map-grid{padding-top:4px;display:grid;grid-template-columns:77px minmax(0,1fr);gap:0 8px;font-size:.77rem}.labels,.chart{position:relative;display:grid;grid-template-rows:30px 35px 35px 35px 22px;min-width:0}.labels{font-weight:750;color:#3f5748}.labels span{align-self:center}.chart{background:repeating-linear-gradient(to right,#dbe2d6 0 1px,transparent 1px 12.5%);border-right:1px solid #dbe2d6}.chart-band,.rail,.today-line{position:absolute;pointer-events:none}.chart-band{top:26px;bottom:23px;background:repeating-linear-gradient(135deg,#e1ebdc 0 5px,#eef3ea 5px 10px);border-inline:1px solid #b5c9b3;z-index:0}.chart-band.gap{background:repeating-linear-gradient(135deg,#f1d6c4 0 5px,#faebde 5px 10px);border-color:#d5a990}.rail{top:37px;height:21px;background:#669178;border-radius:4px;z-index:1}.rail.new{top:72px;background:#476e5a}.rail.baseline{top:134px;height:1px;background:#7a8d7f;border-radius:0}.today-line{top:27px;bottom:23px;border-left:2px dashed #624a2a;z-index:2}.map-tip{position:absolute;top:3px;transform:translateX(-50%);color:#604728;font-size:10px;font-weight:800;z-index:3;background:var(--paper);padding:1px 3px;white-space:nowrap}.tick{position:absolute;bottom:2px;font-size:10px;color:#4d6254;white-space:nowrap;font-variant-numeric:tabular-nums}.tick.end{transform:translateX(-100%)}.task-dot{position:absolute;display:block;width:8px;height:8px;border-radius:100%;background:#37654e;transform:translateX(-50%);z-index:3}.task-dot.warn{background:#9c4827;border-radius:1px}.dots-legend{display:flex;flex-wrap:wrap;gap:5px 13px;margin-top:6px;font-size:.73rem;color:#4e6256}.dots-legend>span{display:inline-flex;align-items:center;gap:5px}.key{width:10px;height:10px;display:inline-block;border-radius:2px;background:#d5e4d2}.key.range-gap{background:#eecbb5}.key.mark{background:#37654e;border-radius:100%;width:7px;height:7px}.key.warn{background:#9c4827;width:7px;height:7px}.fine{margin:12px 0 0}.insight{color:#f3f7eb;background:#284738;border:1px solid #274437;border-radius:12px;padding:22px;display:flex;flex-direction:column;gap:8px}.insight .eyebrow,.insight .tiny{color:#d3e4d7}.insight .eyebrow span{background:#528064;color:white}.insight .metric{font:500 clamp(2.55rem,4vw,3.65rem)/.92 Georgia,serif;letter-spacing:-.05em;color:#f3f4e8;margin-top:1px}.insight .metric em{font-size:.55em;font-style:normal}.insight h3{font-size:1rem;margin:0;color:#f6e3d1;line-height:1.24}.insight p:not(.eyebrow){line-height:1.42;font-size:.86rem;color:#e1e9e1;margin:0}.insight .divider{height:1px;background:#6a8c77;margin:3px 0}.insight .miniline{display:flex;justify-content:space-between;gap:10px;font-size:.82rem}.insight .miniline b{text-align:right}.tasks-pane{margin-top:14px}.section-copy{color:var(--muted);line-height:1.5;margin:1px 0 13px;font-size:.92rem}.task-bar{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;border-bottom:1px solid #cdd5c8;padding-bottom:12px}.filters{display:flex;gap:6px;flex-wrap:wrap}.filter{border-style:solid;border-width:1px;border-radius:100px;padding:7px 11px;font-weight:690;font-size:.78rem;min-height:36px}.filter[aria-pressed=true]{background:#375945;color:#fff;border-color:#375945}.task-row{display:grid;grid-template-columns:25px 84px minmax(105px,1fr) minmax(107px,190px) 55px;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid #e2e7dd;min-width:0}.task-row:last-child{border-bottom:0}.task-row .check{appearance:none;width:18px;height:18px;border:1px solid #839d89;border-radius:4px;background:#fff;margin:0 2px;display:grid;place-content:center;cursor:pointer}.task-row .check:checked{background:#35664c;border-color:#35664c}.task-row .check:checked::after{content:"✓";font-size:13px;font-weight:800;color:#fff}.task-row time{font-size:.85rem;font-weight:780;color:#2c5442}.task-row h3{font-size:.95rem;margin:0 0 3px;overflow-wrap:anywhere}.task-row p{color:#4c6054;font-size:.8rem;margin:0;line-height:1.4;overflow-wrap:anywhere}.task-row .access-note{color:#813819;font-weight:730}.task-row .place{font-weight:720}.task-row .text-btn{min-height:36px;justify-self:end}.task-empty{padding:18px 2px;color:var(--muted);margin-bottom:0}.exports{margin-top:14px;display:flex;justify-content:space-between;gap:20px;align-items:center}.exports p:not(.eyebrow){margin:0;font-size:.86rem;color:var(--muted);line-height:1.45;max-width:480px}.export-actions{flex-wrap:wrap;justify-content:flex-end}footer{display:flex;justify-content:space-between;gap:16px;padding:21px 0 30px;letter-spacing:.03em;align-items:center}footer span:last-child{text-align:right;letter-spacing:0}#notice:not(:empty){position:fixed;bottom:15px;right:16px;z-index:12;color:white;background:#243e31;border:1px solid #69836c;border-radius:8px;padding:12px 16px;max-width:calc(100% - 32px);box-shadow:0 4px 18px #182f2b37}dialog{padding:0;color:#1b2a23;border:1px solid #aebeb0;border-radius:12px;background:var(--paper);width:min(500px,calc(100% - 22px));max-height:calc(100% - 20px)}dialog::backdrop{background:#18342796}dialog form{padding:22px}dialog .dialog-head{display:flex;justify-content:space-between;align-items:flex-start}.icon-btn{border:1px solid #c5d0c3;border-radius:7px;font-size:24px;background:#eef1e7;min-width:40px;min-height:40px}dialog label{display:block;font-weight:720;font-size:.89rem;margin:10px 0}dialog label input,dialog label select{display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:9px;border:1px solid #b5c5b4;border-radius:6px;background:white;min-height:39px}dialog small,dialog label span{color:var(--muted);font-size:.75rem;font-weight:500}dialog small{display:block;margin-top:4px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.dialog-actions{margin-top:20px;display:flex;gap:7px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+@media(max-width:900px){.date-card{grid-template-columns:1fr}.date-card input{width:100%;max-width:175px}.timeline-pane,.tasks-pane,.exports,.insight{padding:17px}.hero{padding-top:38px}.board-grid{grid-template-columns:minmax(0,2fr) minmax(190px,1fr)}}
+@media(max-width:680px){.mast-inner,main{padding-inline:16px}.mast-inner{gap:10px;min-height:61px}.edition{display:none}.brand{font-size:19px;gap:6px}.brand svg{width:27px;height:27px}.mast-actions{gap:5px}.mast-actions .btn{padding-inline:8px;font-size:.75rem;min-height:35px}.hero{grid-template-columns:1fr;gap:5px;padding-top:31px;padding-bottom:18px}.hero h1{margin-bottom:11px}.lede{font-size:.94rem}.plan-type{max-width:320px}.dates-grid{gap:5px}.date-card{padding:9px 6px;border-left-width:2px;gap:5px}.date-card label{font-size:.81rem}.date-card input{padding:2px;font-size:11px}.date-card>span:last-child{font-size:.68rem}.phase-number{font-size:8px;letter-spacing:.02em}.board-grid{grid-template-columns:1fr}.insight{gap:6px}.section-head .tiny{display:none}.task-row{grid-template-columns:25px minmax(0,1fr) 48px;gap:5px 9px;align-items:start}.task-row .check{grid-column:1;grid-row:1/3;margin-top:2px}.task-row time{grid-column:2;grid-row:1;font-size:.75rem}.task-row .task-copy{grid-column:2;grid-row:2}.task-row .task-meta{grid-column:2;grid-row:3}.task-row .text-btn{grid-column:3;grid-row:1/3}.exports{display:block}.export-actions{justify-content:flex-start;margin-top:11px}.map-grid{grid-template-columns:63px minmax(0,1fr);gap:0 5px}.tick{font-size:9px}}
+@media(max-width:360px){.mast-inner,main{padding-inline:10px}.hero h1{font-size:2.45rem}.timeline-pane,.tasks-pane,.exports,.insight{padding:12px}.btn{padding:7px 9px}.date-card label{font-size:.75rem}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important}}
+@media print{.masthead,.hero-actions,.filters,#addTask,.task-row button,.exports,footer,#notice,.skip{display:none!important}body,.hero,.timeline-pane,.tasks-pane,.insight,.date-card{background:white;color:#000;border-color:#bbb}.hero{display:block;padding:0 0 12px}.hero h1{font-size:30pt;color:black}.plan-type{margin-top:6pt}.plan-type input{border:0;padding:0;font-size:16pt}.board-grid{display:block}.insight{margin:5px 0}.insight .metric,.insight p:not(.eyebrow),.insight .eyebrow,.insight h3,.insight .tiny{color:black}.insight .metric{font-size:20pt}.timeline-pane{display:none}.tasks-pane{margin-top:8px}.dates-grid{margin-bottom:5px}.date-card,.task-row{break-inside:avoid}.task-row{grid-template-columns:20px 68px 1fr 125px}.task-row .check:checked::after{color:black}.task-row .check{-webkit-print-color-adjust:exact;print-color-adjust:exact}.task-bar{padding-bottom:5px}.task-row[hidden]{display:grid!important}.task-row time,.task-row .access-note{color:black}}
+@media(max-width:380px){.mast-inner{flex-wrap:wrap;gap:5px 10px;padding-block:9px}.mast-actions{gap:4px}.mast-actions .btn{padding-inline:6px;font-size:.7rem}.mast-actions .btn span{display:none}.brand{letter-spacing:-.07em}.dates-grid{grid-template-columns:1fr;gap:6px}.date-card{grid-template-columns:minmax(0,1fr) auto;padding:8px 10px;gap:4px 8px}.date-card input{width:120px;min-height:34px;padding-inline:5px}.date-card .phase-number{grid-column:1}.date-card label{grid-column:1}.date-card input{grid-column:2;grid-row:1/3}.date-card>span:last-child{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<a class="skip" href="#board">Skip to plan</a>
+<header class="masthead">
+  <div class="mast-inner">
+    <div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true"><rect width="34" height="34" rx="8" fill="currentColor"/><path d="M9 25V10h8v15m0-11h8v11M6 25h22M13 16v3m8 0v2" stroke="#f2f4eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Keyspan<span>Atlas</span></span></div>
+    <div class="edition"><b></b> LOCAL EDITION <span> / </span> NO ACCOUNT</div>
+    <div class="mast-actions"><button id="openPlan" class="btn ghost" type="button">Open plan</button><button id="savePlan" class="btn solid" type="button">Save plan <span aria-hidden="true">↓</span></button></div>
+  </div>
+</header>
+<main id="board">
+<section class="hero">
+  <div><p class="eyebrow"><span>01</span> THE MOVING WINDOW</p><h1>Make every day count<span>.</span></h1><p class="lede">See when both homes are open, which days neither is, and what to move before you hand back the keys.</p></div>
+  <div class="plan-type"><span class="small-label">YOUR PLAN</span><label for="planName" class="sr">Plan name</label><input id="planName" maxlength="60" required value="The Oak Street move"><div class="hero-actions"><button id="loadDemo" type="button" class="text-btn">Load example</button><button id="startBlank" type="button" class="text-btn">Start blank</button></div></div>
+</section>
+<section class="dates-grid" aria-label="Key dates">
+  <div class="date-card new"><span class="phase-number">01 / ARRIVE</span><label for="newKey">New keys</label><input type="date" id="newKey" min="1900-01-01" max="2199-12-31" required><span>First day you can enter.</span></div>
+  <div class="date-card mid"><span class="phase-number">02 / MOVE</span><label for="move">Move day</label><input type="date" id="move" min="1900-01-01" max="2199-12-31" required><span>When you plan to move your things.</span></div>
+  <div class="date-card old"><span class="phase-number">03 / LEAVE</span><label for="oldKey">Old keys due</label><input type="date" id="oldKey" min="1900-01-01" max="2199-12-31" required><span>Last day you can enter.</span></div>
+</section>
+<section class="board-grid">
+  <section class="timeline-pane" aria-labelledby="timelineTitle">
+    <div class="section-head"><div><p class="eyebrow"><span>02</span> ACCESS MAP</p><h2 id="timelineTitle">Two doors, one timeline</h2></div><span class="tiny">DAY-LEVEL PLAN</span></div>
+    <div id="map"></div>
+    <p class="fine">Key dates count as whole days here. Confirm actual handover times if keys change hands on the same day.</p>
+  </section>
+  <aside class="insight" aria-label="Plan summary" id="summary"></aside>
+</section>
+<section class="tasks-pane" aria-labelledby="tasksTitle">
+  <div class="section-head"><div><p class="eyebrow"><span>03</span> MOVING CHECKLIST</p><h2 id="tasksTitle">Do it on the right day</h2></div><button type="button" id="addTask" class="btn solid"><span aria-hidden="true">＋</span> Add task</button></div>
+  <p class="section-copy">Relative tasks follow their key date. Fixed dates stay put.</p>
+  <div class="task-bar"><div class="filters" aria-label="Filter tasks"><button type="button" class="filter" data-filter="all" aria-pressed="true">All</button><button type="button" class="filter" data-filter="access" aria-pressed="false">Needs attention</button><button type="button" class="filter" data-filter="open" aria-pressed="false">Open</button><button type="button" class="filter" data-filter="done" aria-pressed="false">Done</button></div><span id="taskCount" class="tiny"></span></div>
+  <div id="taskList"></div>
+</section>
+<section class="exports" aria-labelledby="exportTitle"><div><p class="eyebrow"><span>04</span> TAKE IT WITH YOU</p><h2 id="exportTitle">A plan you can keep.</h2><p>CSV includes every task. Calendar includes the key dates and open tasks without access conflicts.</p></div><div class="export-actions"><button type="button" class="btn ghost" id="exportCsv">Download CSV</button><button type="button" class="btn ghost" id="exportCalendar">Download calendar</button><button type="button" class="btn ghost" id="printPlan">Print checklist</button></div></section>
+<footer><span>KEYSPAN ATLAS</span><span>Built to run without a connection. Save your plan before closing.</span></footer>
+</main>
+<div id="notice" role="status" aria-live="polite"></div>
+<input id="planFile" type="file" accept=".json,application/json" hidden>
+<dialog id="taskDialog" aria-labelledby="dialogTitle">
+  <form id="taskForm">
+    <div class="dialog-head"><div><p class="eyebrow"><span>＋</span> CHECKLIST</p><h2 id="dialogTitle">Add a task</h2></div><button type="button" class="icon-btn" id="dismissTask" aria-label="Close task editor">×</button></div>
+    <label>Task name<input id="taskTitle" maxlength="84" required autofocus></label>
+    <div class="fields"><label>Needs access to<select id="taskPlace"><option value="any">Neither home</option><option value="pickup">Old home</option><option value="dropoff">New home</option></select></label><label>Time this from<select id="taskAnchor"><option value="move">Move day</option><option value="newKey">New keys</option><option value="oldKey">Old keys due</option><option value="fixed">A fixed date</option></select></label></div>
+    <label id="offsetWrap">Days before or after<input id="taskOffset" type="number" min="-365" max="365" step="1" required aria-describedby="offsetTip"><small id="offsetTip">Use −3 for three days before, 0 for the same day.</small></label>
+    <label id="fixedWrap" hidden>Calendar date<input id="taskFixed" type="date" min="1900-01-01" max="2199-12-31"></label>
+    <label>Note <span>(optional)</span><input id="taskNote" maxlength="160"></label>
+    <div class="dialog-actions"><button id="deleteTask" type="button" class="btn danger">Delete task</button><button id="cancelTask" type="button" class="btn ghost">Cancel</button><button type="submit" class="btn solid">Save task</button></div>
+  </form>
+</dialog>
+<dialog id="replaceDialog" aria-labelledby="replaceTitle"><form method="dialog"><h2 id="replaceTitle">Replace this plan?</h2><p>Unsaved changes to the current plan will be lost.</p><div class="dialog-actions"><button class="btn ghost" type="button" id="keepPlan" autofocus>Keep working</button><button class="btn solid" type="button" id="replacePlan">Replace plan</button></div></form></dialog>
+<script>
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === "object" && module.exports) module.exports = api;
+  else root.Keyspan = api;
+})(typeof globalThis === "object" ? globalThis : this, function () {
+  "use strict";
+  const DAY = 86400000;
+  const PHASES = {pickup:"Old home",dropoff:"New home",any:"Anywhere"};
+  const ANCHORS = {newKey:"New keys",move:"Move day",oldKey:"Old keys due",fixed:"Fixed date"};
+  const LIMIT = 90;
+  const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+  function day(date) {
+    if (typeof date !== "string" || !DATE_PATTERN.test(date) || date < "1899-01-01" || date > "2200-12-31") throw Error("Enter a valid date.");
+    const t = Date.parse(date + "T00:00:00Z");
+    if (!Number.isFinite(t) || new Date(t).toISOString().slice(0,10) !== date) throw Error("Enter a valid date.");
+    return t / DAY;
+  }
+  function date(n) { return new Date(n * DAY).toISOString().slice(0,10); }
+  function boundedDate(value) {
+    day(value);
+    if (value < "1900-01-01" || value > "2199-12-31") throw Error("Dates must be between 1900 and 2199.");
+    return value;
+  }
+  const add = (value,n) => date(day(value)+n);
+  function clean(value,max,required=false) {
+    if (typeof value !== "string" || /[\u0000-\u001F\u007F]/.test(value) || value.length > max) throw Error("Invalid plan text.");
+    value=value.trim();
+    if(required && !value) throw Error("A title is required.");
+    return value;
+  }
+  function normalizeTask(t) {
+    if(!t || typeof t !== "object" || !/^[a-z0-9_-]{1,40}$/i.test(t.id || "") || typeof t.id !== "string" || !Object.hasOwn(PHASES,t.place) || !Object.hasOwn(ANCHORS,t.anchor) || typeof t.done!=="boolean") throw Error("An invalid task was found.");
+    if(t.anchor !== "fixed" && (!Number.isInteger(t.offset) || Math.abs(t.offset)>365)) throw Error("Choose an offset from −365 to 365 days.");
+    return {id:t.id,title:clean(t.title,84,true),note:clean(t.note??"",160),place:t.place,anchor:t.anchor,offset:t.anchor==="fixed"?0:t.offset,fixed:t.anchor==="fixed"?boundedDate(t.fixed):null,done:t.done};
+  }
+  function normalizePlan(p) {
+    if(!p || p.schema!==1 || !/^[a-z0-9_-]{1,40}$/i.test(p.id||"") || typeof p.id!=="string" || !p.dates || !Array.isArray(p.tasks) || p.tasks.length>LIMIT) throw Error("This is not a Keyspan Atlas plan (or has too many tasks).");
+    const dates = Object.fromEntries(["newKey","move","oldKey"].map(k=>[k,boundedDate(p.dates[k])]));
+    const tasks=p.tasks.map(normalizeTask);
+    if (new Set(tasks.map(t=>t.id)).size!==tasks.length) throw Error("Task IDs must be unique.");
+    return {schema:1,id:p.id,name:clean(p.name,60,true),dates,tasks};
+  }
+  function due(p,t){return t.anchor==="fixed"?t.fixed:add(p.dates[t.anchor],t.offset);}
+  function assess(p){
+    const newDay=day(p.dates.newKey),oldDay=day(p.dates.oldKey),moveDay=day(p.dates.move);
+    const separate = newDay-oldDay;
+    const corridor=separate<=0 ? {kind:"overlap",days:1-separate,start:newDay,end:oldDay} :
+      separate===1 ? {kind:"adjacent",days:0,start:oldDay,end:newDay} : {kind:"gap",days:separate-1,start:oldDay+1,end:newDay-1};
+    const moveAccess={old:moveDay<=oldDay,new:moveDay>=newDay};
+    const tasks=p.tasks.map(t=>{const d=due(p,t), n=day(d);return {...t,due:d,issue:t.place==="pickup"&&n>oldDay?"Old-home access has ended":t.place==="dropoff"&&n<newDay?"New-home access hasn’t started":null};})
+      .sort((a,b)=>day(a.due)-day(b.due)||p.tasks.findIndex(t=>t.id===a.id)-p.tasks.findIndex(t=>t.id===b.id));
+    return {corridor,moveAccess,tasks,conflicts:tasks.filter(t=>t.issue&&!t.done),completed:tasks.filter(t=>t.done).length};
+  }
+  function formatDate(s, full=false) {
+    return new Date(day(s)*DAY).toLocaleDateString("en-GB",{month:"short",day:"numeric",...(full?{year:"numeric"}:{}),timeZone:"UTC"});
+  }
+  function relative(t) {
+    if(t.anchor==="fixed")return "Fixed date";
+    if(t.offset===0)return "On "+ANCHORS[t.anchor].toLowerCase();
+    return Math.abs(t.offset)+"d "+(t.offset<0?"before":"after")+" "+ANCHORS[t.anchor].toLowerCase();
+  }
+  function csvCell(input) {
+    let s=String(input);
+    if (/^\s*[=+@-]/.test(s)) s="'"+s;
+    return '"'+s.replace(/"/g,'""')+'"';
+  }
+  function csv(p){
+    return [["Date","Task","Location","Timing rule","Status","Access note","Notes"],...assess(p).tasks.map(t=>[t.due,t.title,PHASES[t.place],relative(t),t.done?"Done":"Open",t.issue||"",t.note])].map(row=>row.map(csvCell).join(",")).join("\r\n")+"\r\n";
+  }
+  function icalEscape(s){return String(s).replace(/\\/g,"\\\\").replace(/\r?\n/g,"\\n").replace(/;/g,"\\;").replace(/,/g,"\\,");}
+  function fold(s){
+    const enc=new TextEncoder(); let lines=[],line="",bytes=0;
+    for(const c of s){const size=enc.encode(c).length;if(bytes+size>75){lines.push(line);line=" ";bytes=1;}line+=c;bytes+=size;}
+    lines.push(line);return lines.join("\r\n");
+  }
+  function calendar(p, stamp) {
+    const ts=(stamp??new Date()).toISOString().replace(/[-:]/g,"").replace(/\.\d{3}Z$/,"Z");
+    const events=[
+      ...Object.keys(p.dates).map(k=>({id:"anchor-"+k,title:ANCHORS[k],due:p.dates[k],note:"Moving milestone"})),
+      ...assess(p).tasks.filter(t=>!t.done&&!t.issue).map(t=>({id:"task-"+t.id,title:t.title,due:t.due,note:[PHASES[t.place],t.note].filter(Boolean).join(" · ")}))
+    ];
+    const compact=s=>s.replace(/-/g,"");
+    return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Keyspan Atlas//Moving Plan//EN","CALSCALE:GREGORIAN","X-WR-CALNAME:"+icalEscape(p.name),
+      ...events.flatMap(t=>["BEGIN:VEVENT","UID:"+p.id+"-"+t.id+"@keyspan-atlas.invalid","DTSTAMP:"+ts,"DTSTART;VALUE=DATE:"+compact(t.due),"DTEND;VALUE=DATE:"+compact(add(t.due,1)),"SUMMARY:"+icalEscape(t.title),"DESCRIPTION:"+icalEscape(t.note),"END:VEVENT"]),
+      "END:VCALENDAR"].map(fold).join("\r\n")+"\r\n";
+  }
+  function example(){
+    return normalizePlan({schema:1,id:"atlas-demo",name:"The Oak Street move",dates:{newKey:"2027-06-19",move:"2027-06-19",oldKey:"2027-06-16"},
+      tasks:[
+        {id:"util",title:"Book utility transfer",place:"any",anchor:"move",offset:-14,note:"Confirm both account dates.",done:true},
+        {id:"mail",title:"Confirm mail forwarding",place:"any",anchor:"oldKey",offset:-5,note:"Schedule it before handing over keys.",done:false},
+        {id:"meter",title:"Photograph the final meter readings",place:"pickup",anchor:"oldKey",offset:0,note:"Save photos with checkout notes.",done:false},
+        {id:"collect",title:"Collect the last boxes",place:"pickup",anchor:"move",offset:-1,note:"Move this earlier or arrange storage.",done:false},
+        {id:"lift",title:"Confirm the lift booking",place:"any",anchor:"fixed",fixed:"2027-06-17",note:"Fixed appointment; does not follow the move.",done:false},
+        {id:"meet",title:"Take entry-condition photos",place:"dropoff",anchor:"newKey",offset:0,note:"Before carrying in furniture.",done:false},
+        {id:"spare",title:"Label spare keys",place:"dropoff",anchor:"newKey",offset:2,note:"Keep a separate set ready.",done:false},
+        {id:"check",title:"Confirm the first post-move delivery",place:"any",anchor:"move",offset:6,note:"Check the delivery address.",done:false}
+      ]});
+  }
+  function uid(){return (typeof crypto!=="undefined" && crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,12));}
+  function blank(now=new Date()) {
+    const today=String(now.getFullYear()).padStart(4,"0")+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+    return normalizePlan({schema:1,id:uid(),name:"Untitled move",dates:{newKey:today,move:today,oldKey:today},tasks:[]});
+  }
+  return {PHASES,ANCHORS,LIMIT,day,date,add,normalizeTask,normalizePlan,due,assess,formatDate,relative,csvCell,csv,icalEscape,fold,calendar,example,blank,uid};
+});
+</script>
+<script>
+(() => {
+  "use strict";
+  const K = globalThis.Keyspan;
+  const $ = id => document.getElementById(id);
+  const anchors = ["newKey","move","oldKey"];
+  const esc = value => String(value).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const plural = (n,word) => n+" "+word+(n===1?"":"s");
+  const f = date => K.formatDate(date,date.slice(0,4)!==plan.dates.move.slice(0,4));
+  let plan=K.example(), dirty=false, filter="all", editing=null, previousFocus=null, nextPlan=null, timer;
+  function notice(msg){
+    clearTimeout(timer);$("notice").textContent=msg;
+    timer=setTimeout(()=>$("notice").textContent="",4800);
+  }
+  function inputDates(){anchors.forEach(k=>$(k).value=plan.dates[k]);$("planName").value=plan.name;}
+  function resetFilters(){filter="all";document.querySelectorAll("[data-filter]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.filter===filter)));}
+  function replace(p){
+    plan=p;dirty=false;resetFilters();inputDates();render();
+  }
+  function askReplace(p){
+    if(!dirty){replace(p);return;}
+    nextPlan=p;
+    $("replaceDialog").returnValue="";
+    $("replaceDialog").showModal();
+  }
+  $("keepPlan").addEventListener("click",()=>{nextPlan=null;$("replaceDialog").close();});
+  $("replacePlan").addEventListener("click",()=>{
+    if(nextPlan)replace(nextPlan);
+    nextPlan=null;
+    $("replaceDialog").close();
+  });
+  $("replaceDialog").addEventListener("cancel",()=>{nextPlan=null;});
+  function renderMap(a){
+    const vals=anchors.map(k=>K.day(plan.dates[k]));
+    const [start,end]=[Math.min(...vals)-2,Math.max(...vals)+2];
+    const w=end-start+1;
+    const x=n=>((n-start)/w*100);
+    const center=n=>x(n+.5);
+    const pr=n=>Number(n.toFixed(5))+"%";
+    const band=(left,right,className,top)=>'<div class="'+className+'" style="left:'+pr(x(left))+';width:'+pr(x(right)-x(left))+(top===undefined?'':';top:'+top+'px')+'"></div>';
+    const {corridor:g}=a;
+    const title=g.kind==="gap"?plural(g.days,"day")+" without home access":g.kind==="overlap"?plural(g.days,"day")+" with both homes accessible":"Key dates are adjacent; no overlap";
+    const d0=K.day(plan.dates.oldKey), d1=K.day(plan.dates.newKey), d2=K.day(plan.dates.move);
+    const plotted=a.tasks.filter(t=>K.day(t.due)>=start&&K.day(t.due)<=end);
+    const marks = new Map();
+    for(const t of plotted){
+      const n=K.day(t.due);
+      const prior=marks.get(n)||[];
+      prior.push(t);marks.set(n,prior);
+    }
+    const dots=Array.from(marks,([n,same])=>same.slice(0,3).map((t,i)=>'<i class="task-dot'+(t.issue&&!t.done?' warn':'')+'" style="left:'+pr(center(n))+';top:'+(112+i*7)+'px" title="'+esc(t.title)+'"></i>').join("")).join("");
+    const tickDates=[start,...(w>=16?[start+Math.floor(w/2)]:[]),end];
+    const ticks=tickDates.map((n,i)=>'<span class="tick'+(i===tickDates.length-1?' end':'')+'" style="left:'+pr(i===tickDates.length-1?100:x(n))+'">'+esc(f(K.date(n)))+'</span>').join("");
+    $("map").innerHTML=
+      '<div class="map-grid" aria-hidden="true"><div class="labels"><span></span><span>Old home</span><span>New home</span><span>Tasks</span></div><div class="chart">'+
+      (g.days?band(g.start,g.end+1,"chart-band "+g.kind):"")+band(start,d0+1,"rail old")+band(d1,end+1,"rail new")+
+      '<div class="today-line" style="left:'+pr(center(d2))+'"></div><span class="map-tip" style="left:'+pr(center(d2))+'">MOVE · '+esc(f(plan.dates.move))+'</span>'+dots+ticks+'</div></div>'+
+      '<p class="sr">Timeline: '+esc(title)+'. Old keys due '+esc(f(plan.dates.oldKey))+'. New keys '+esc(f(plan.dates.newKey))+'. Move day '+esc(f(plan.dates.move))+'.</p>'+
+      '<div class="dots-legend"><span><i class="key '+(g.kind==="gap"?"range-gap":"")+'"></i>'+esc(g.kind==="gap"?"Neither home":g.kind==="overlap"?"Both homes":"No overlap")+'</span><span><i class="key mark"></i>Task dates near the move</span><span><i class="key warn"></i>Access conflict</span></div>';
+  }
+  function renderSummary(a){
+    const {corridor:g}=a;
+    const summary=g.kind==="gap"?
+      ["days","Neither home is accessible","Neither key is available "+f(K.date(g.start))+" to "+f(K.date(g.end))+". Plan where belongings go in between."]:
+      g.kind==="overlap"?["days","Both homes are accessible","Both keys are available "+f(K.date(g.start))+" to "+f(K.date(g.end))+". You can stage belongings across that window."]:
+      ["days","No overlap, no full gap","The old keys are due one day before the new keys are available. Check your overnight arrangements."];
+    const mv=a.moveAccess.old&&a.moveAccess.new?"Both homes":a.moveAccess.old?"Old home only":a.moveAccess.new?"New home only":"Neither home";
+    $("summary").innerHTML='<p class="eyebrow"><span>↔</span> KEY HANDOVER</p><div class="metric">'+g.days+' <em>'+esc(g.days===1?"day":summary[0])+'</em></div>'+
+      '<h3>'+esc(summary[1])+'</h3><p>'+esc(summary[2])+'</p><div class="divider"></div>'+
+      '<div class="miniline"><span>Access on move day</span><b>'+esc(mv)+'</b></div><div class="miniline"><span>Tasks to reschedule</span><b>'+a.conflicts.length+'</b></div><div class="miniline"><span>Done</span><b>'+a.completed+' / '+a.tasks.length+'</b></div>';
+  }
+  function renderTasks(a){
+    let shown=0;
+    $("taskList").innerHTML=a.tasks.map((t)=>{
+      const hidden=(filter==="open"&&t.done)||(filter==="done"&&!t.done)||(filter==="access"&&(!t.issue||t.done));
+      if(!hidden) shown++;
+      return '<article class="task-row"'+(hidden?' hidden':'')+'>'+
+        '<input class="check" type="checkbox" '+(t.done?"checked ":"")+'data-done="'+esc(t.id)+'" aria-label="Mark '+esc(t.title)+' done">'+
+        '<time datetime="'+esc(t.due)+'">'+esc(f(t.due))+'</time>'+
+        '<div class="task-copy"><h3>'+esc(t.title)+'</h3>'+(t.note?'<p>'+esc(t.note)+'</p>':'')+(t.issue?'<p class="access-note">'+(t.done?"Past access conflict: ":"")+esc(t.issue)+'</p>':'')+'</div>'+
+        '<div class="task-meta"><p class="place">'+esc(K.PHASES[t.place])+'</p><p>'+esc(K.relative(t))+'</p></div>'+
+        '<button class="text-btn" type="button" data-edit="'+esc(t.id)+'" aria-label="Edit '+esc(t.title)+'">Edit</button></article>';
+    }).join("")+(shown?"":'<p class="task-empty">'+(plan.tasks.length?"No tasks in this view.":"No tasks yet. Add one and attach it to a date.")+'</p>');
+    $("taskCount").textContent=shown+" / "+a.tasks.length+" SHOWN";
+    $("addTask").disabled=plan.tasks.length>=K.LIMIT;
+  }
+  function render(){
+    const a=K.assess(plan);
+    renderMap(a);renderSummary(a);renderTasks(a);
+  }
+  anchors.forEach(k=>$(k).addEventListener("change",()=>{
+    const v=$(k).value;
+    try{const next=K.normalizePlan({...plan,dates:{...plan.dates,[k]:v}});if(v!==plan.dates[k]){plan=next;dirty=true;render();}}
+    catch(error){$(k).value=plan.dates[k];notice(error.message);}
+  }));
+  $("planName").addEventListener("input",event=>{
+    const v=event.target.value.trim();
+    if(v&&v!==plan.name){plan.name=v;dirty=true;}
+  });
+  $("planName").addEventListener("change",()=>{$("planName").value=plan.name;});
+  document.querySelector(".filters").addEventListener("click",event=>{
+    const b=event.target.closest("[data-filter]");if(!b)return;
+    filter=b.dataset.filter;
+    document.querySelectorAll("[data-filter]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
+    renderTasks(K.assess(plan));
+  });
+  function openTask(t=null){
+    previousFocus=document.activeElement;editing=t?.id??null;
+    $("dialogTitle").textContent=t?"Edit a task":"Add a task";
+    $("taskTitle").value=t?.title??"";
+    $("taskPlace").value=t?.place??"any";
+    $("taskAnchor").value=t?.anchor??"move";
+    $("taskOffset").value=t?.offset??0;
+    $("taskFixed").value=t?.fixed??plan.dates.move;
+    $("taskNote").value=t?.note??"";
+    $("deleteTask").hidden=!t;
+    syncFields();$("taskDialog").showModal();$("taskTitle").focus();
+  }
+  function syncFields(){
+    const fixed=$("taskAnchor").value==="fixed";
+    $("fixedWrap").hidden=!fixed;$("taskFixed").required=fixed;$("taskFixed").disabled=!fixed;
+    $("offsetWrap").hidden=fixed;$("taskOffset").required=!fixed;$("taskOffset").disabled=fixed;
+  }
+  $("taskAnchor").addEventListener("change",syncFields);
+  $("addTask").addEventListener("click",()=>{if(plan.tasks.length<K.LIMIT)openTask();});
+  $("taskList").addEventListener("click",event=>{
+    const el=event.target.closest("[data-edit]");if(el)openTask(plan.tasks.find(t=>t.id===el.dataset.edit));
+  });
+  $("taskList").addEventListener("change",event=>{
+    if(!event.target.matches("[data-done]"))return;
+    const id=event.target.dataset.done;
+    const t=plan.tasks.find(t=>t.id===id);if(!t)return;
+    t.done=event.target.checked;dirty=true;
+    render();
+    const again=Array.from(document.querySelectorAll("[data-done]")).find(el=>el.dataset.done===id&&!el.closest("[hidden]"));
+    (again??document.querySelector('[data-filter][aria-pressed="true"]')).focus();
+    notice(t.done?"Task marked done.":"Task reopened.");
+  });
+  $("taskDialog").addEventListener("close",()=>{
+    if(previousFocus?.isConnected)previousFocus.focus();
+    else $("addTask").focus();
+  });
+  $("dismissTask").addEventListener("click",()=>$("taskDialog").close());
+  $("cancelTask").addEventListener("click",()=>$("taskDialog").close());
+  $("deleteTask").addEventListener("click",()=>{
+    if(!editing)return;
+    const deleted=plan.tasks.find(t=>t.id===editing);
+    const pop=plan.tasks.indexOf(deleted);
+    if(pop<0)return;
+    plan.tasks.splice(pop,1); dirty=true;
+    $("taskDialog").close();render();
+    notice("Task removed.");
+  });
+  $("taskForm").addEventListener("submit",event=>{
+    event.preventDefault();
+    const current=plan.tasks.find(t=>t.id===editing);
+    if(!current&&plan.tasks.length>=K.LIMIT)return;
+    const keepId=current?.id??K.uid();
+    try{
+      const task=K.normalizeTask({
+        id:keepId,title:$("taskTitle").value,place:$("taskPlace").value,anchor:$("taskAnchor").value,
+        offset:Number($("taskOffset").value),fixed:$("taskFixed").value,note:$("taskNote").value,done:current?.done??false
+      });
+      if(current)plan.tasks.splice(plan.tasks.indexOf(current),1,task);
+      else plan.tasks.push(task);
+      dirty=true;$("taskDialog").close();render();notice(current?"Task updated.":"Task added.");
+    }catch(error){notice(error.message);}
+  });
+  function download(filename,data,type) {
+    const url=URL.createObjectURL(new Blob([data],{type}));
+    const a=document.createElement("a");a.href=url;a.download=filename;
+    document.body.append(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),2000);
+  }
+  $("savePlan").addEventListener("click",()=>{
+    download("keyspan-atlas-plan.json",JSON.stringify(plan,null,2)+"\n","application/json");
+    dirty=false;notice("Plan saved as JSON.");
+  });
+  $("loadDemo").addEventListener("click",()=>askReplace(K.example()));
+  $("startBlank").addEventListener("click",()=>askReplace(K.blank()));
+  $("openPlan").addEventListener("click",()=>$("planFile").click());
+  $("planFile").addEventListener("change",async event=>{
+    const file=event.target.files?.[0];
+    event.target.value="";
+    if(!file)return;
+    try {
+      if(file.size>300000)throw Error("The plan is too large (maximum 300 KB).");
+      askReplace(K.normalizePlan(JSON.parse(await file.text())));
+    } catch(error) {notice("Plan not opened. "+(error instanceof SyntaxError?"This is not valid JSON.":error.message));}
+  });
+  $("exportCsv").addEventListener("click",()=>{download("keyspan-atlas-checklist.csv",K.csv(plan),"text/csv;charset=utf-8");notice("All checklist rows downloaded.");});
+  $("exportCalendar").addEventListener("click",()=>{
+    const n=K.assess(plan).conflicts.length;
+    download("keyspan-atlas-calendar.ics",K.calendar(plan),"text/calendar;charset=utf-8");
+    notice(n?"Calendar downloaded. "+plural(n,"task")+" with access conflicts omitted.":"Calendar downloaded.");
+  });
+  $("printPlan").addEventListener("click",()=>window.print());
+  inputDates();render();
+})();
+</script>
+</body>
+</html>

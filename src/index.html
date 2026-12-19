@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="An offline moving timeline and key-handover planner. See days without access and take your checklist with you.">
+<meta name="theme-color" content="#eeefe6">
+<title>Keyspan Atlas · Moving timeline</title>
+<!-- STYLE -->
+</head>
+<body>
+<a class="skip" href="#board">Skip to plan</a>
+<header class="masthead">
+  <div class="mast-inner">
+    <div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true"><rect width="34" height="34" rx="8" fill="currentColor"/><path d="M9 25V10h8v15m0-11h8v11M6 25h22M13 16v3m8 0v2" stroke="#f2f4eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Keyspan<span>Atlas</span></span></div>
+    <div class="edition"><b></b> LOCAL EDITION <span> / </span> NO ACCOUNT</div>
+    <div class="mast-actions"><button id="openPlan" class="btn ghost" type="button">Open plan</button><button id="savePlan" class="btn solid" type="button">Save plan <span aria-hidden="true">↓</span></button></div>
+  </div>
+</header>
+<main id="board">
+<section class="hero">
+  <div><p class="eyebrow"><span>01</span> THE MOVING WINDOW</p><h1>Make every day count<span>.</span></h1><p class="lede">See when both homes are open, which days neither is, and what to move before you hand back the keys.</p></div>
+  <div class="plan-type"><span class="small-label">YOUR PLAN</span><label for="planName" class="sr">Plan name</label><input id="planName" maxlength="60" required value="The Oak Street move"><div class="hero-actions"><button id="loadDemo" type="button" class="text-btn">Load example</button><button id="startBlank" type="button" class="text-btn">Start blank</button></div></div>
+</section>
+<section class="dates-grid" aria-label="Key dates">
+  <div class="date-card new"><span class="phase-number">01 / ARRIVE</span><label for="newKey">New keys</label><input type="date" id="newKey" min="1900-01-01" max="2199-12-31" required><span>First day you can enter.</span></div>
+  <div class="date-card mid"><span class="phase-number">02 / MOVE</span><label for="move">Move day</label><input type="date" id="move" min="1900-01-01" max="2199-12-31" required><span>When you plan to move your things.</span></div>
+  <div class="date-card old"><span class="phase-number">03 / LEAVE</span><label for="oldKey">Old keys due</label><input type="date" id="oldKey" min="1900-01-01" max="2199-12-31" required><span>Last day you can enter.</span></div>
+</section>
+<section class="board-grid">
+  <section class="timeline-pane" aria-labelledby="timelineTitle">
+    <div class="section-head"><div><p class="eyebrow"><span>02</span> ACCESS MAP</p><h2 id="timelineTitle">Two doors, one timeline</h2></div><span class="tiny">DAY-LEVEL PLAN</span></div>
+    <div id="map"></div>
+    <p class="fine">Key dates count as whole days here. Confirm actual handover times if keys change hands on the same day.</p>
+  </section>
+  <aside class="insight" aria-label="Plan summary" id="summary"></aside>
+</section>
+<section class="tasks-pane" aria-labelledby="tasksTitle">
+  <div class="section-head"><div><p class="eyebrow"><span>03</span> MOVING CHECKLIST</p><h2 id="tasksTitle">Do it on the right day</h2></div><button type="button" id="addTask" class="btn solid"><span aria-hidden="true">＋</span> Add task</button></div>
+  <p class="section-copy">Relative tasks follow their key date. Fixed dates stay put.</p>
+  <div class="task-bar"><div class="filters" aria-label="Filter tasks"><button type="button" class="filter" data-filter="all" aria-pressed="true">All</button><button type="button" class="filter" data-filter="access" aria-pressed="false">Needs attention</button><button type="button" class="filter" data-filter="open" aria-pressed="false">Open</button><button type="button" class="filter" data-filter="done" aria-pressed="false">Done</button></div><span id="taskCount" class="tiny"></span></div>
+  <div id="taskList"></div>
+</section>
+<section class="exports" aria-labelledby="exportTitle"><div><p class="eyebrow"><span>04</span> TAKE IT WITH YOU</p><h2 id="exportTitle">A plan you can keep.</h2><p>CSV includes every task. Calendar includes the key dates and open tasks without access conflicts.</p></div><div class="export-actions"><button type="button" class="btn ghost" id="exportCsv">Download CSV</button><button type="button" class="btn ghost" id="exportCalendar">Download calendar</button><button type="button" class="btn ghost" id="printPlan">Print checklist</button></div></section>
+<footer><span>KEYSPAN ATLAS</span><span>Built to run without a connection. Save your plan before closing.</span></footer>
+</main>
+<div id="notice" role="status" aria-live="polite"></div>
+<input id="planFile" type="file" accept=".json,application/json" hidden>
+<dialog id="taskDialog" aria-labelledby="dialogTitle">
+  <form id="taskForm">
+    <div class="dialog-head"><div><p class="eyebrow"><span>＋</span> CHECKLIST</p><h2 id="dialogTitle">Add a task</h2></div><button type="button" class="icon-btn" id="dismissTask" aria-label="Close task editor">×</button></div>
+    <label>Task name<input id="taskTitle" maxlength="84" required autofocus></label>
+    <div class="fields"><label>Needs access to<select id="taskPlace"><option value="any">Neither home</option><option value="pickup">Old home</option><option value="dropoff">New home</option></select></label><label>Time this from<select id="taskAnchor"><option value="move">Move day</option><option value="newKey">New keys</option><option value="oldKey">Old keys due</option><option value="fixed">A fixed date</option></select></label></div>
+    <label id="offsetWrap">Days before or after<input id="taskOffset" type="number" min="-365" max="365" step="1" required aria-describedby="offsetTip"><small id="offsetTip">Use −3 for three days before, 0 for the same day.</small></label>
+    <label id="fixedWrap" hidden>Calendar date<input id="taskFixed" type="date" min="1900-01-01" max="2199-12-31"></label>
+    <label>Note <span>(optional)</span><input id="taskNote" maxlength="160"></label>
+    <div class="dialog-actions"><button id="deleteTask" type="button" class="btn danger">Delete task</button><button id="cancelTask" type="button" class="btn ghost">Cancel</button><button type="submit" class="btn solid">Save task</button></div>
+  </form>
+</dialog>
+<dialog id="replaceDialog" aria-labelledby="replaceTitle"><form method="dialog"><h2 id="replaceTitle">Replace this plan?</h2><p>Unsaved changes to the current plan will be lost.</p><div class="dialog-actions"><button class="btn ghost" type="button" id="keepPlan" autofocus>Keep working</button><button class="btn solid" type="button" id="replacePlan">Replace plan</button></div></form></dialog>
+<!-- CORE -->
+<!-- SCRIPT -->
+</body>
+</html>
