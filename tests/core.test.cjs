@@ -75,7 +75,7 @@ test("import normalizes unknown fields and rejects duplicates, bad anchors, exce
   const x=p();A.deepEqual(K.normalizePlan(JSON.parse(JSON.stringify(x))),x);
   A.equal(K.normalizePlan({...x,password:"dummy"}).password,undefined);
   for(const value of [
-    {...x,schema:2},{...x,tasks:[x.tasks[0],x.tasks[0]]},{...x,tasks:[{...x.tasks[0],anchor:"constructor"}]},
+    {...x,schema:3},{...x,tasks:[x.tasks[0],x.tasks[0]]},{...x,tasks:[{...x.tasks[0],anchor:"constructor"}]},
     {...x,tasks:[{...x.tasks[0],offset:366}]},{...x,tasks:[{...x.tasks[0],title:" "}]} ,
     {...x,tasks:[{...x.tasks[0],done:"false"}]},{...x,dHCP:true,dates:{...x.dates,move:"2200-01-01"}},
     {...x,tasks:Array.from({length:91},(_,i)=>({...x.tasks[0],id:"item-"+i}))}
@@ -85,4 +85,55 @@ test("blank plan follows today's local civil date and starts with no tasks",()=>
   const x=K.blank(new Date(2028,1,29,12));
   A.deepEqual(x.dates,{newKey:"2028-02-29",move:"2028-02-29",oldKey:"2028-02-29"});
   A.equal(x.tasks.length,0);A.notEqual(x.id,K.blank(new Date(2028,1,29,12)).id);
+});
+
+function sameDayHaul(dates, when, opts={}) {
+  const plan = K.normalizePlan({...p(), dates, tasks:[]});
+  plan.tasks=[K.normalizeTask({id:"haul", title:"Move sofa door to door", place:"both", anchor:"fixed", fixed:when, note:"", done:false, ...opts})];
+  return plan;
+}
+test("door-to-door tasks require both keys, even when their dates are adjacent or in a gap",()=>{
+  const origin="2027-06-16";
+  let cases=0;
+  for(let old=-3;old<=3;old++)for(let next=-3;next<=3;next++)for(let due=-4;due<=4;due++){
+    const dates={oldKey:K.add(origin,old),newKey:K.add(origin,next),move:origin};
+    const plan=sameDayHaul(dates,K.add(origin,due));
+    const assessment=K.assess(plan);
+    const missing=[];
+    if(due>old)missing.push("Old-home access has ended");
+    if(due<next)missing.push("New-home access hasn’t started");
+    A.equal(assessment.tasks[0].issue,missing.length?missing.join("; "):null);
+    A.equal(assessment.conflicts.length,missing.length?1:0);
+    A.equal(K.calendar(plan,stamp).includes("SUMMARY:Move sofa door to door"),!missing.length);
+    cases++;
+  }
+  A.equal(cases,441);
+});
+test("a transfer is a single task in CSV, calendar and JSON; closing it does not erase its access record",()=>{
+  const plan=sameDayHaul({oldKey:"2027-06-16",newKey:"2027-06-19",move:"2027-06-18"},"2027-06-18");
+  const csv=K.csv(plan);
+  A.equal(csv.split("\r\n").filter(Boolean).length,2);
+  A.match(csv,/"Both homes".*"Old-home access has ended; New-home access hasn’t started"/);
+  A.equal(K.calendar(plan,stamp).match(/BEGIN:VEVENT/g).length,3);
+  plan.tasks[0].done=true;
+  A.equal(K.assess(plan).conflicts.length,0);
+  A.match(K.csv(plan),/"Done","Old-home access has ended; New-home access hasn’t started"/);
+  plan.dates.oldKey=plan.dates.newKey="2027-06-18";
+  A.doesNotMatch(K.calendar(plan,stamp),/SUMMARY:Move sofa/);
+  plan.tasks[0].done=false;
+  A.equal(K.calendar(plan,stamp).match(/SUMMARY:Move sofa door to door/g).length,1);
+  A.match(K.calendar(plan,stamp),/DESCRIPTION:Both homes/);
+});
+test("encode on save uses the original format unless a task requires both homes",()=>{
+  const original=p();
+  A.deepEqual(JSON.parse(K.serializePlan(original)),original);
+  const plan=sameDayHaul(original.dates,original.dates.move);
+  const saved=JSON.parse(K.serializePlan(plan));
+  A.equal(saved.schema,2);A.equal(saved.tasks[0].place,"both");
+  A.equal(K.normalizePlan(saved).tasks[0].place,"both");
+  plan.tasks[0].place="pickup";
+  A.equal(JSON.parse(K.serializePlan(plan)).schema,1);
+  A.throws(()=>K.normalizePlan({...saved,schema:3}));
+  for(const invalid of [{place:"other"},{place:["both"]},{anchor:["fixed"]}])
+    A.throws(()=>K.normalizePlan({...saved,tasks:[{...saved.tasks[0],...invalid}]}));
 });

@@ -113,8 +113,20 @@
     $("taskFixed").value=t?.fixed??plan.dates.move;
     $("taskNote").value=t?.note??"";
     $("deleteTask").hidden=!t;
-    syncFields();$("taskDialog").showModal();$("taskTitle").focus();
+    syncFields();syncBothHint();$("taskDialog").showModal();$("taskTitle").focus();
   }
+  function syncBothHint(){
+    const place=$("taskPlace"), hint=$("bothHint");
+    hint.hidden=place.value!=="both";
+    if(hint.hidden){place.removeAttribute("aria-describedby");hint.textContent="";return;}
+    const {newKey,oldKey}=plan.dates;
+    const start=K.formatDate(newKey,true),end=K.formatDate(oldKey,true);
+    hint.textContent=newKey>oldKey
+      ?"No shared day with these key dates. Arrange separate pickup and delivery, or change a handover."
+      :(newKey===oldKey?"Shared day: "+start+".":"Shared days: "+start+" to "+end+".")+" Confirm the handover times.";
+    place.setAttribute("aria-describedby","bothHint");
+  }
+  $("taskPlace").addEventListener("change",syncBothHint);
   function syncFields(){
     const fixed=$("taskAnchor").value==="fixed";
     $("fixedWrap").hidden=!fixed;$("taskFixed").required=fixed;$("taskFixed").disabled=!fixed;
@@ -172,7 +184,7 @@
     setTimeout(()=>URL.revokeObjectURL(url),2000);
   }
   $("savePlan").addEventListener("click",()=>{
-    download("keyspan-atlas-plan.json",JSON.stringify(plan,null,2)+"\n","application/json");
+    download("keyspan-atlas-plan.json",K.serializePlan(plan),"application/json");
     dirty=false;notice("Plan saved as JSON.");
   });
   $("loadDemo").addEventListener("click",()=>askReplace(K.example()));

@@ -169,9 +169,11 @@ async function run(){
     await mobile.getByRole("button",{name:"Cancel"}).tap();
     check(await mobile.getByRole("dialog").isHidden(),"touch closes task editor");
     await touch.close();
+    const sharedChecks=await require("./shared-access.cjs").verifySharedAccess(page,local,label=>a11y(page,label));
+    checks+=sharedChecks;
     equal(requests.length,0,"network requests");
     equal(errors.length,0,"uncaught errors");
-    console.log(checks+" offline Chromium checks passed ("+ws.length+" widths, 7 axe scans).");
+    console.log(checks+" offline Chromium checks passed ("+ws.length+" widths, 9 axe scans).");
   }finally{await c.close();await browser.close();fs.rmSync(temp,{recursive:true,force:true});}
 }
 run().catch(e=>{console.error(e);process.exitCode=1;});

@@ -51,7 +51,8 @@
   <form id="taskForm">
     <div class="dialog-head"><div><p class="eyebrow"><span>＋</span> CHECKLIST</p><h2 id="dialogTitle">Add a task</h2></div><button type="button" class="icon-btn" id="dismissTask" aria-label="Close task editor">×</button></div>
     <label>Task name<input id="taskTitle" maxlength="84" required autofocus></label>
-    <div class="fields"><label>Needs access to<select id="taskPlace"><option value="any">Neither home</option><option value="pickup">Old home</option><option value="dropoff">New home</option></select></label><label>Time this from<select id="taskAnchor"><option value="move">Move day</option><option value="newKey">New keys</option><option value="oldKey">Old keys due</option><option value="fixed">A fixed date</option></select></label></div>
+    <div class="fields"><label>Needs access to<select id="taskPlace"><option value="any">Neither home</option><option value="pickup">Old home</option><option value="dropoff">New home</option><option value="both">Both homes</option></select></label><label>Time this from<select id="taskAnchor"><option value="move">Move day</option><option value="newKey">New keys</option><option value="oldKey">Old keys due</option><option value="fixed">A fixed date</option></select></label></div>
+    <small id="bothHint" aria-live="polite" hidden></small>
     <label id="offsetWrap">Days before or after<input id="taskOffset" type="number" min="-365" max="365" step="1" required aria-describedby="offsetTip"><small id="offsetTip">Use −3 for three days before, 0 for the same day.</small></label>
     <label id="fixedWrap" hidden>Calendar date<input id="taskFixed" type="date" min="1900-01-01" max="2199-12-31"></label>
     <label>Note <span>(optional)</span><input id="taskNote" maxlength="160"></label>
