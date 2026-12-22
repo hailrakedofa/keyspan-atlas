@@ -29,7 +29,9 @@ Keyspan Atlas is a **free offline moving timeline and checklist planner**. Enter
 
 - Dates are **calendar days**. If two handovers occur on one day, the map treats that as one shared day. Confirm actual times yourself before relying on it.
 - The map shows the three anchor dates and nearby task dates. The checklist records every task, up to 90.
-- A task can require old-home access, new-home access, or neither. Access flags reflect the key dates only, not bookings, travel times, storage capacity, or arrangements with third parties.
+- Choose **Needs access to → Both homes** for a direct transfer, such as taking a sofa from the old flat straight to the new one. The editor shows the shared dates (or explains there are none). If the old keys are due June 16 and the new keys arrive June 19, June 16 is too early at the destination, June 19 is too late at the origin, and June 17–18 have neither key. Change a handover or plan separate pickup and delivery with storage in between.
+- A direct transfer stays **one task**. If either key is unavailable it appears under **Needs attention** and in the CSV, but not in the calendar. When both keys are available, the open task exports once. Completed tasks are not calendar events.
+- Existing plan JSON files still open. A saved plan with a **Both homes** task uses format 2 and needs this version of the app; plans without such tasks still save in format 1. Access flags reflect the key dates only, not appointments, travel times or storage.
 - Your plan is only in the current tab unless you download it. Opening, replacing, or reloading the tab does not sync data anywhere. Nothing is submitted on your behalf.
 
 ## Build and test
@@ -45,6 +47,8 @@ npm run test:browser
 ```
 
 The build concatenates the source into a single HTML file, with no runtime dependencies or external requests. To verify a downloaded copy, pass its path to `node tests/browser.cjs /path/to/KeyspanAtlas.html`. Set `CHROMIUM_BIN` when using an already-installed executable. The suite exercises the file offline and checks responsive layout, keyboard and touch interactions, imports, exports, accessibility, and print rendering.
+
+To run just the direct-transfer workflow on a downloaded file, use `node tests/shared-access.cjs /path/to/KeyspanAtlas.html`. For this smaller suite, `BROWSER` can be `chromium`, `firefox` or `webkit`; `BROWSER_PATH` optionally selects an installed executable.
 
 ## Share
 

@@ -5,7 +5,7 @@
 })(typeof globalThis === "object" ? globalThis : this, function () {
   "use strict";
   const DAY = 86400000;
-  const PHASES = {pickup:"Old home",dropoff:"New home",any:"Anywhere"};
+  const PHASES = {pickup:"Old home",dropoff:"New home",both:"Both homes",any:"Anywhere"};
   const ANCHORS = {newKey:"New keys",move:"Move day",oldKey:"Old keys due",fixed:"Fixed date"};
   const LIMIT = 90;
   const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
@@ -29,16 +29,26 @@
     return value;
   }
   function normalizeTask(t) {
-    if(!t || typeof t !== "object" || !/^[a-z0-9_-]{1,40}$/i.test(t.id || "") || typeof t.id !== "string" || !Object.hasOwn(PHASES,t.place) || !Object.hasOwn(ANCHORS,t.anchor) || typeof t.done!=="boolean") throw Error("An invalid task was found.");
+    if(!t || typeof t !== "object" || !/^[a-z0-9_-]{1,40}$/i.test(t.id || "") || typeof t.id !== "string" || typeof t.place!=="string" || !Object.hasOwn(PHASES,t.place) || typeof t.anchor!=="string" || !Object.hasOwn(ANCHORS,t.anchor) || typeof t.done!=="boolean") throw Error("An invalid task was found.");
     if(t.anchor !== "fixed" && (!Number.isInteger(t.offset) || Math.abs(t.offset)>365)) throw Error("Choose an offset from −365 to 365 days.");
     return {id:t.id,title:clean(t.title,84,true),note:clean(t.note??"",160),place:t.place,anchor:t.anchor,offset:t.anchor==="fixed"?0:t.offset,fixed:t.anchor==="fixed"?boundedDate(t.fixed):null,done:t.done};
   }
   function normalizePlan(p) {
-    if(!p || p.schema!==1 || !/^[a-z0-9_-]{1,40}$/i.test(p.id||"") || typeof p.id!=="string" || !p.dates || !Array.isArray(p.tasks) || p.tasks.length>LIMIT) throw Error("This is not a Keyspan Atlas plan (or has too many tasks).");
+    if(!p || (p.schema!==1 && p.schema!==2) || !/^[a-z0-9_-]{1,40}$/i.test(p.id||"") || typeof p.id!=="string" || !p.dates || !Array.isArray(p.tasks) || p.tasks.length>LIMIT) throw Error("This is not a Keyspan Atlas plan (or has too many tasks).");
     const dates = Object.fromEntries(["newKey","move","oldKey"].map(k=>[k,boundedDate(p.dates[k])]));
     const tasks=p.tasks.map(normalizeTask);
     if (new Set(tasks.map(t=>t.id)).size!==tasks.length) throw Error("Task IDs must be unique.");
-    return {schema:1,id:p.id,name:clean(p.name,60,true),dates,tasks};
+    return {schema:planSchema(tasks),id:p.id,name:clean(p.name,60,true),dates,tasks};
+  }
+  // Version 1 readers cannot represent a trip needing both keys. Single-site
+  // plans stay in the original format; an old reader rejects a new transfer.
+  function planSchema(tasks){return tasks.some(t=>t.place==="both")?2:1;}
+  function serializePlan(p){return JSON.stringify({...p,schema:planSchema(p.tasks)},null,2)+"\n";}
+  function accessIssue(place,n,oldDay,newDay){
+    const missing=[];
+    if((place==="pickup" || place==="both") && n>oldDay)missing.push("Old-home access has ended");
+    if((place==="dropoff" || place==="both") && n<newDay)missing.push("New-home access hasn’t started");
+    return missing.length?missing.join("; "):null;
   }
   function due(p,t){return t.anchor==="fixed"?t.fixed:add(p.dates[t.anchor],t.offset);}
   function assess(p){
@@ -47,7 +57,7 @@
     const corridor=separate<=0 ? {kind:"overlap",days:1-separate,start:newDay,end:oldDay} :
       separate===1 ? {kind:"adjacent",days:0,start:oldDay,end:newDay} : {kind:"gap",days:separate-1,start:oldDay+1,end:newDay-1};
     const moveAccess={old:moveDay<=oldDay,new:moveDay>=newDay};
-    const tasks=p.tasks.map(t=>{const d=due(p,t), n=day(d);return {...t,due:d,issue:t.place==="pickup"&&n>oldDay?"Old-home access has ended":t.place==="dropoff"&&n<newDay?"New-home access hasn’t started":null};})
+    const tasks=p.tasks.map(t=>{const d=due(p,t), n=day(d);return {...t,due:d,issue:accessIssue(t.place,n,oldDay,newDay)};})
       .sort((a,b)=>day(a.due)-day(b.due)||p.tasks.findIndex(t=>t.id===a.id)-p.tasks.findIndex(t=>t.id===b.id));
     return {corridor,moveAccess,tasks,conflicts:tasks.filter(t=>t.issue&&!t.done),completed:tasks.filter(t=>t.done).length};
   }
@@ -102,5 +112,5 @@
     const today=String(now.getFullYear()).padStart(4,"0")+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
     return normalizePlan({schema:1,id:uid(),name:"Untitled move",dates:{newKey:today,move:today,oldKey:today},tasks:[]});
   }
-  return {PHASES,ANCHORS,LIMIT,day,date,add,normalizeTask,normalizePlan,due,assess,formatDate,relative,csvCell,csv,icalEscape,fold,calendar,example,blank,uid};
+  return {PHASES,ANCHORS,LIMIT,day,date,add,normalizeTask,normalizePlan,serializePlan,due,assess,formatDate,relative,csvCell,csv,icalEscape,fold,calendar,example,blank,uid};
 });
